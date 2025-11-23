@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookStore - Tienda de Libros Online</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #54c2b9 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      padding: 60px 40px;
+      text-align: center;
+      max-width: 600px;
+    }
+    .hero-card h1 {
+      color: #667eea;
+      font-weight: bold;
+      margin-bottom: 20px;
+      font-size: 2.5rem;
+    }
+    .hero-card p {
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 40px;
+    }
+    .btn-custom {
+      padding: 12px 30px;
+      font-size: 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      margin: 10px;
+      transition: all 0.3s ease;
+    }
+    .btn-primary-custom {
+      background: #6288f1;
+      border: none;
+    }
+    .btn-primary-custom:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    .btn-secondary-custom {
+      background: #56b9c2;
+      border: none;
+      color: white;
+    }
+    .btn-secondary-custom:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero-card">
+    <h1>BookStore</h1>
+    <p>Bienvenido a tu tienda de libros online. Explora, registrate y comienza a comprar tus libros favoritos hoy.</p>
+    <div>
+      <a href="/tienda" class="btn btn-custom btn-primary-custom">Ver Tienda</a>
+      <a href="/login" class="btn btn-custom btn-secondary-custom">Iniciar Sesión</a>
+      <a href="/registro" class="btn btn-custom btn-secondary-custom">Registrarse</a>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

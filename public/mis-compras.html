@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Compras - BookStore</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f5f7fa;
+    }
+    .navbar-custom {
+      background: linear-gradient(135deg, #667eea 0%, #54c2b9 100%);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-custom .nav-link {
+      color: white !important;
+      font-weight: 500;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+    }
+    .navbar-custom .nav-link:hover {
+      opacity: 0.8;
+    }
+    .tabla-compras {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .tabla-compras table {
+      margin-bottom: 0;
+    }
+    .tabla-compras thead {
+      background: linear-gradient(135deg, #667eea 0%, #54c2b9 100%);
+      color: white;
+    }
+    .tabla-compras tbody tr {
+      border-bottom: 1px solid #e0e0e0;
+      transition: all 0.3s ease;
+    }
+    .tabla-compras tbody tr:hover {
+      background: #f9f9f9;
+    }
+    .tabla-compras th {
+      font-weight: 600;
+      padding: 15px;
+      border: none;
+    }
+    .tabla-compras td {
+      padding: 15px;
+      vertical-align: middle;
+    }
+    .estado-compra {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .estado-completada {
+      background: #d4edda;
+      color: #155724;
+    }
+    .vacio-container {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .vacio-container h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+    .vacio-container p {
+      color: #999;
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+    }
+    .btn-volver {
+      background: #667eea;
+      border: none;
+      color: white;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 10px 30px;
+      transition: all 0.3s ease;
+    }
+    .btn-volver:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    .resumen-compras {
+      background: linear-gradient(135deg, #667eea 0%, #54c2b9 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    .resumen-item {
+      text-align: center;
+      padding: 15px;
+    }
+    .resumen-numero {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .resumen-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+      <a class="navbar-brand text-white fw-bold" href="/">BookStore</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/tienda">Tienda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/mis-compras">Mis Compras</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="logout()">Cerrar Sesión</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenido principal -->
+  <div class="container py-5">
+    <h1 class="fw-bold mb-4">Mis Compras</h1>
+
+    <!-- Resumen -->
+    <div class="resumen-compras">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="resumen-item">
+            <div class="resumen-numero" id="totalCompras">0</div>
+            <div class="resumen-label">Compras Realizadas</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="resumen-item">
+            <div class="resumen-numero">$<span id="totalGastado">0.00</span></div>
+            <div class="resumen-label">Total Invertido</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de compras -->
+    <div id="contenidoCompras">
+      <!-- Será llenado por JavaScript -->
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+
+    // Verificar autenticación
+    if (!token) {
+      window.location.href = '/login';
+    }
+
+    // Cargar compras
+    async function cargarCompras() {
+      try {
+        const response = await fetch('/api/mis-compras', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            window.location.href = '/login';
+          }
+          return;
+        }
+
+        const compras = await response.json();
+        const container = document.getElementById('contenidoCompras');
+
+        if (compras.length === 0) {
+          container.innerHTML = `
+            <div class="tabla-compras">
+              <div class="vacio-container">
+                <h3>No hay compras aún</h3>
+                <p>Aún no has realizado ninguna compra. ¡Ve a la tienda y comienza ahora!</p>
+                <a href="/tienda" class="btn-volver">Ir a la Tienda</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // Calcular totales
+        const totalCompras = compras.length;
+        const totalGastado = compras.reduce((sum, c) => sum + parseFloat(c.total), 0);
+
+        document.getElementById('totalCompras').textContent = totalCompras;
+        document.getElementById('totalGastado').textContent = totalGastado.toFixed(2);
+
+        // Generar tabla
+        let html = `
+          <div class="tabla-compras">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Libro</th>
+                  <th>Cantidad</th>
+                  <th>Precio Unitario</th>
+                  <th>Total</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        compras.forEach(compra => {
+          const fecha = new Date(compra.fecha_compra).toLocaleDateString('es-ES', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          html += `
+            <tr>
+              <td>
+                <strong>${compra.libro_nombre}</strong>
+              </td>
+              <td>${compra.cantidad}</td>
+              <td>$${parseFloat(compra.precio_unitario).toFixed(2)}</td>
+              <td><strong>$${parseFloat(compra.total).toFixed(2)}</strong></td>
+              <td>
+                <small class="text-muted">${fecha}</small>
+              </td>
+            </tr>
+          `;
+        });
+
+        html += `
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        container.innerHTML = html;
+      } catch (error) {
+        console.error('Error cargando compras:', error);
+        document.getElementById('contenidoCompras').innerHTML = `
+          <div class="tabla-compras">
+            <div class="vacio-container">
+              <h3>Error</h3>
+              <p>No pudimos cargar tus compras. Intenta nuevamente más tarde.</p>
+              <a href="/tienda" class="btn-volver">Volver a la Tienda</a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+      window.location.href = '/login';
+    }
+
+    cargarCompras();
+  </script>
+</body>
+</html>
